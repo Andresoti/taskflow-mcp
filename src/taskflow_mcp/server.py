@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 import sys
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 from mcp.server.mcpserver import Context, MCPServer
@@ -16,6 +16,7 @@ from taskflow_mcp.config import ConfigError, Settings, load_settings
 PAGE_SIZE = 100
 
 Item = dict[str, Any]
+Status = Literal["pending", "in_progress", "done"]
 
 
 def create_server(settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None) -> MCPServer:
@@ -28,7 +29,7 @@ def create_server(settings: Settings, *, transport: httpx.AsyncBaseTransport | N
 
     server = MCPServer(
         "taskflow",
-        instructions="Read the user's TaskFlow projects and tasks. Task status is pending, in_progress or done.",
+        instructions="Read and update the user's TaskFlow projects and tasks. Task status is pending, in_progress or done.",
         lifespan=lifespan,
     )
 
@@ -46,6 +47,28 @@ def create_server(settings: Settings, *, transport: httpx.AsyncBaseTransport | N
     async def get_task(project_id: int, task_id: int, ctx: Context) -> Item:
         """Get one task with its full description."""
         return await _call(ctx, "GET", f"/projects/{project_id}/tasks/{task_id}")
+
+    @server.tool()
+    async def create_task(
+        project_id: int,
+        title: str,
+        ctx: Context,
+        description: str | None = None,
+        status: Status | None = None,
+    ) -> Item:
+        """Create a task in a project. Status defaults to pending."""
+        payload: Item = {"title": title}
+        # Send only what was given, so TaskFlow applies its own defaults.
+        if description is not None:
+            payload["description"] = description
+        if status is not None:
+            payload["status"] = status
+        return await _call(ctx, "POST", f"/projects/{project_id}/tasks", json=payload)
+
+    @server.tool()
+    async def update_task_status(project_id: int, task_id: int, status: Status, ctx: Context) -> Item:
+        """Change a task's status."""
+        return await _call(ctx, "PATCH", f"/projects/{project_id}/tasks/{task_id}", json={"status": status})
 
     return server
 
