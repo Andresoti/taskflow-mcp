@@ -8,6 +8,9 @@ dependencies = [
     "mcp>=2.3,<3",
 ]
 
+[project.scripts]
+taskflow-mcp = "taskflow_mcp.server:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
