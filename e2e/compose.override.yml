@@ -1,0 +1,7 @@
+# Applied on top of taskflow-api's docker-compose.yml by e2e/run.sh.
+# Gives the test stack its own image so taskflow-api:local is never overwritten.
+services:
+  migrate:
+    image: taskflow-mcp-test-api:local
+  api:
+    image: taskflow-mcp-test-api:local
