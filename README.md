@@ -1,5 +1,7 @@
 # TaskFlow MCP
 
+[![CI](https://github.com/Andresoti/taskflow-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Andresoti/taskflow-mcp/actions/workflows/ci.yml)
+
 An [MCP](https://modelcontextprotocol.io) server that lets Claude read and update your
 [TaskFlow API](https://github.com/Andresoti/taskflow-api) projects and tasks. It runs over
 stdio and talks to TaskFlow only over HTTP.
